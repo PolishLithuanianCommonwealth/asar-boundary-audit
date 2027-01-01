@@ -59,6 +59,7 @@ class TestAsarBoundaryAudit(unittest.TestCase):
             self.assertIn("ASAR006", rule_ids)
             self.assertIn("ASAR007", rule_ids)
             self.assertIn("ASAR008", rule_ids)
+            self.assertIn("ASAR009", rule_ids)
 
             buf = io.StringIO()
             with contextlib.redirect_stdout(buf):

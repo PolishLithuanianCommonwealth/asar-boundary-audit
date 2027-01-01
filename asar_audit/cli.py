@@ -84,6 +84,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument("target", help="Path to an app.asar file or unpacked Electron source directory")
     parser.add_argument("--format", choices=["text", "json", "sarif"], default="text", help="Output format")
+    parser.add_argument("-o", "--output", metavar="FILE", help="Write report to a UTF-8 file instead of stdout")
     parser.add_argument(
         "--fail-on",
         choices=["none", "low", "medium", "high", "critical"],
@@ -107,11 +108,16 @@ def main(argv: Sequence[str] | None = None) -> int:
             "inspected_files": len(sources),
             "findings": [f.to_dict() for f in findings],
         }
-        print(json.dumps(payload, indent=2))
+        rendered = json.dumps(payload, indent=2)
     elif args.format == "sarif":
-        print(json.dumps(findings_to_sarif(findings), indent=2))
+        rendered = json.dumps(findings_to_sarif(findings), indent=2)
     else:
-        print(format_text_report(target_path, len(sources), findings))
+        rendered = format_text_report(target_path, len(sources), findings)
+
+    if args.output:
+        Path(args.output).write_text(rendered + "\n", encoding="utf-8")
+    else:
+        print(rendered)
 
     if args.fail_on != "none":
         threshold = SEVERITY_RANK[args.fail_on]

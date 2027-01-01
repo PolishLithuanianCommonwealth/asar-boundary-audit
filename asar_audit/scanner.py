@@ -75,6 +75,8 @@ _OPEN_EXTERNAL_RE = re.compile(r"\bshell\.openExternal\s*\(([^)]+)\)")
 _CUSTOM_PROTOCOL_RE = re.compile(
     r"\bprotocol\.(?:registerFileProtocol|registerBufferProtocol|handle)\s*\(\s*(['\"`])([^'\"`]+)\1"
 )
+_BROWSER_WINDOW_RE = re.compile(r"\bnew\s+BrowserWindow\s*\(")
+_NAV_GUARD_RE = re.compile(r"\b(?:setWindowOpenHandler|will-navigate)\b")
 _ORIGIN_CHECK_RE = re.compile(r"\b(?:senderFrame|sender\.getURL|validateSender|allowedOrigins)\b")
 _SCHEME_ALLOWLIST_RE = re.compile(r"(?:https?:|new\s+URL\s*\(|\.protocol\s*===|\.startsWith\s*\(\s*['\"]https://)")
 _PATH_CONFINEMENT_RE = re.compile(r"(?:path\.resolve|realpath|\.startsWith\s*\(|path\.relative)")
@@ -171,6 +173,22 @@ def scan_sources(sources: Sequence[BundleSourceFile]) -> List[Finding]:
                         remediation="Canonicalize resolved file paths with fs.realpath and verify containment inside the static asset directory.",
                     )
                 )
+
+        bw_match = _BROWSER_WINDOW_RE.search(src.content)
+        if bw_match and not _NAV_GUARD_RE.search(src.content):
+            line_no = _line_number(src.content, bw_match.start())
+            findings.append(
+                Finding(
+                    rule_id="ASAR009",
+                    severity="low",
+                    cwe="CWE-601",
+                    file=src.logical_path,
+                    line=line_no,
+                    title="BrowserWindow created without visible will-navigate or setWindowOpenHandler guard",
+                    evidence=_snippet(lines, line_no),
+                    remediation="Attach webContents.setWindowOpenHandler and 'will-navigate' listeners to restrict renderer navigation to trusted origins.",
+                )
+            )
 
     findings.sort(key=lambda f: (-SEVERITY_RANK.get(f.severity, 0), f.file, f.line, f.rule_id))
     return findings

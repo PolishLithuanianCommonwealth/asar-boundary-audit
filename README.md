@@ -1,5 +1,7 @@
 # asar-boundary-audit
 
+[![CI](https://github.com/PolishLithuanianCommonwealth/asar-boundary-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/PolishLithuanianCommonwealth/asar-boundary-audit/actions/workflows/ci.yml)
+
 Dependency-free static analyzer for packaged Electron `.asar` bundles and unpacked application trees. It parses Chromium-pickle `.asar` headers directly in memory without extracting untrusted paths to disk and audits renderer-to-main privilege boundaries.
 
 ## What It Checks
@@ -14,6 +16,7 @@ Dependency-free static analyzer for packaged Electron `.asar` bundles and unpack
 | `ASAR006` | CWE-346 | Medium | `ipcMain.handle` / `ipcMain.on` handlers lacking `event.senderFrame` origin checks |
 | `ASAR007` | CWE-78 | High | `shell.openExternal` called on dynamic input without an `https:` scheme allowlist |
 | `ASAR008` | CWE-22 | Medium | Custom `protocol.registerFileProtocol` / `protocol.handle` handlers lacking root path confinement |
+| `ASAR009` | CWE-601 | Low | `BrowserWindow` created without visible `will-navigate` or `setWindowOpenHandler` navigation guard |
 
 ## Usage
 
